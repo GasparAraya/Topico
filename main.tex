@@ -1,0 +1,391 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{geometry}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{hanging}
+\usepackage{newunicodechar}
+\usepackage{url}
+
+\geometry{top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm}
+\newunicodechar{₂}{$_2$}
+\newunicodechar{³}{$^3$} % Agregado para evitar errores de compilación con dm³ y cm³
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codered}{rgb}{0.6,0,0}
+\definecolor{backcolour}{rgb}{0.97,0.97,0.98}
+
+\lstset{
+    language=R,
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{blue},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codered},
+    basicstyle=\ttfamily\small,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \vspace*{1cm}
+    \includegraphics[width=0.55\textwidth]{Fotos/uda.png}\par\vspace{1cm}
+
+    {\large FACULTAD DE INGENIERÍA \par}
+    {\large DEPARTAMENTO DE INGENIERÍA INFORMÁTICA Y CIENCIAS DE LA COMPUTACIÓN \par}
+    
+    \vspace{3cm}
+    
+    {\Large \textbf{Evaluación 2: Evaluación N° 2 TEIS} \par}
+    
+    \vfill 
+    
+    \begin{flushright}
+        Profesor: Agustín Astudillo
+    \end{flushright}
+    
+    \vspace{1.5cm}
+    
+    {\large Gaspar Araya Valdés \\
+Francisco Parada \\
+Alejandro Díaz \par}
+    \vspace{0.5cm}
+    {\large Copiapó, Chile, 3/12/2026 \par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+\section{Resumen}
+El presente informe documenta la planificación, ejecución y análisis de una prueba de usabilidad aplicada al Sistema de Acompañamiento Integral al Estudiante (SAIE) de la Universidad de Atacama, compuesto por su sitio informativo público (\url{https://saie.uda.cl/}) y su portal de atención estudiantil (\url{https://atencionsaie.uda.cl/students}). La evaluación fue desarrollada en el marco de la asignatura Tópicos Emergentes en Ingeniería de Software, siguiendo una metodología estructurada en dos fases: una sesión experimental en laboratorio y un posterior análisis técnico realizado por los tres integrantes del equipo en rol de evaluadores.
+
+La prueba se ejecutó el lunes 30 de noviembre de 2026 en el laboratorio ubicado en el segundo piso del Departamento de Ingeniería Informática y Ciencias de la Computación (DIICC), utilizando un computador de escritorio con sistema operativo Windows. En la sesión participaron Gaspar Araya como examinador (encargado de guiar la sesión, explicar el procedimiento general y administrar el cuestionario final), Francisco Parada como observador y analizador (encargado de registrar tiempos, movimientos, clics y dificultades en tiempo real) y Alejandro Díaz en el rol de usuario de prueba, con nivel de experiencia básico en la plataforma.
+
+El instrumento experimental consistió en dos tareas secuenciales de diez pasos cada una, diseñadas para evaluar flujos reales de consulta de información institucional, autenticación mediante código seguro, revisión de datos personales, verificación del módulo de seguros estudiantiles y uso de herramientas de accesibilidad. Durante la ejecución se midió la Tasa de Éxito en el Primer Intento por Paso (TEP), el tiempo total por tarea y la clasificación operacional de errores (E1 a E5). Al concluir las tareas, el participante respondió el Cuestionario de Usabilidad del Sistema (SUS) y entregó retroalimentación cualitativa sobre las dificultades experimentadas.
+
+Los resultados cuantitativos mostraron que el usuario completó el $95{,}0\%$ de los pasos planificados ($19$ de $20$), pero obtuvo una Tasa de Éxito en el Primer Intento de $75{,}0\%$ ($15$ de $20$ pasos sin errores), registrándose $5$ incidencias: cuatro errores de reconocimiento o interpretación (E2) y un error de navegación u orientación (E1). El tiempo acumulado fue de $17$ minutos y $24$ segundos en la Tarea 1, y de $10$ minutos y $15$ segundos en la Tarea 2. Por su parte, la evaluación subjetiva mediante el cuestionario SUS arrojó un puntaje de $27{,}5$ puntos sobre $100$, lo que refleja una percepción crítica respecto a la complejidad, falta de integración de funciones y baja confianza durante el uso. A partir de estos hallazgos, el informe presenta un catálogo priorizado de cinco problemas de usabilidad junto con recomendaciones concretas de rediseño de interfaz y arquitectura de información.
+
+\section{Introducción}
+
+Los sistemas web institucionales cumplen un rol central en la gestión académica y el bienestar de los estudiantes universitarios, ya que canalizan solicitudes, información de unidades de apoyo y trámites administrativos esenciales. Sin embargo, cuando estas plataformas presentan inconsistencias visuales, controles ocultos o mensajes ambiguos, la experiencia de uso se deteriora y se incrementa la probabilidad de abandono o de error operativo, especialmente en usuarios con poca familiaridad con la herramienta.
+
+En la Universidad de Atacama, el Sistema de Acompañamiento Integral al Estudiante (SAIE) centraliza tanto la difusión informativa de sus unidades de apoyo como la gestión en línea de atenciones, reservas y seguros estudiantiles. Dado su impacto directo en la comunidad universitaria, resulta necesario evaluar empíricamente qué tan comprensible, navegable y eficiente resulta su interfaz frente a tareas representativas ejecutadas por un estudiante real sin asistencia técnica.
+
+El presente documento expone los resultados de la Evaluación N° 2 de la asignatura Tópicos Emergentes en Ingeniería de Software. En ella se combinó la técnica de Test de Usabilidad basado en tareas secuenciales con la medición objetiva de desempeño por paso y la aplicación posterior del cuestionario estandarizado SUS. La evaluación se llevó a cabo en las instalaciones del laboratorio del segundo piso del DIICC, aprovechando el equipamiento de observación y registro disponible para documentar tanto la interacción directa con el sistema como las dificultades manifestadas al término de la prueba.
+
+A lo largo de este informe se detalla el protocolo experimental seguido durante la sesión del 30 de noviembre de 2026, la caracterización del participante, los tiempos registrados paso a paso, los problemas detectados por los evaluadores, los comentarios recogidos en la entrevista de cierre y las respuestas obtenidas en el cuestionario SUS. Posteriormente, se desarrolla un análisis integral de los indicadores obtenidos y se formulan propuestas de mejora orientadas a resolver cada uno de los defectos de usabilidad identificados.
+
+\subsection{Objetivo General}
+Evaluar el nivel de usabilidad del Sistema de Acompañamiento Integral al Estudiante (SAIE) de la Universidad de Atacama mediante la ejecución de una prueba de usabilidad basada en tareas representativas, la medición objetiva de errores por paso y la aplicación del cuestionario SUS, con el propósito de identificar problemas de interacción y proponer recomendaciones de mejora en su interfaz.
+
+\subsection{Objetivos Específicos}
+\begin{itemize}
+    \item Diseñar y ejecutar un protocolo de evaluación compuesto por dos tareas secuenciales de diez pasos cada una, abarcando tanto el sitio informativo público (\url{saie.uda.cl}) como el portal estudiantil autenticado (\url{atencionsaie.uda.cl/students}).
+    \item Medir el desempeño del usuario durante la prueba mediante el registro cronometrado de tiempos por paso, la Tasa de Éxito en el Primer Intento por Paso (TEP), la Tasa de Éxito Final (TEF) y la clasificación de errores cometidos.
+    \item Determinar el grado de usabilidad percibida por el participante a través de la aplicación y cálculo del puntaje del Cuestionario de Usabilidad del Sistema (SUS), complementado con sus observaciones cualitativas posteriores a la prueba.
+    \item Consolidar un listado técnico de problemas de usabilidad respaldado por las evidencias observadas en la sesión y formular recomendaciones de diseño aplicables para mitigar cada deficiencia detectada.
+\end{itemize}
+
+\section{Marco Teórico}
+\subsection{Test de Usabilidad}
+\begin{quote}
+Usabilidad se define en el estándar ISO 9241 como ``el grado en el que un producto puede ser utilizado por usuarios específicos para conseguir objetivos específicos con efectividad, eficiencia y satisfacción en un determinado contexto de uso'' [ISO98b], y en el estándar ISO 14598-1 [ISO98a] se define calidad de uso de forma análoga. Como se puede comprobar, en esta definición se liga la usabilidad de un sistema a usuarios, necesidades y condiciones específicas. Por tanto, la usabilidad del sistema no es un atributo inherente al software, no puede especificarse independientemente del entorno de uso y de los usuarios concretos que vayan a utilizar el sistema.
+
+La usabilidad es una cualidad demasiado abstracta como para ser medida directamente. Para poder estudiarla se descompone habitualmente en los siguientes cinco atributos básicos [Nielsen93]:
+
+\begin{itemize}
+    \item \textbf{Facilidad de aprendizaje:} Cuán fácil es aprender la funcionalidad básica del sistema, como para ser capaz de realizar correctamente la tarea que desea realizar el usuario. Se mide normalmente por el tiempo empleado con el sistema hasta ser capaz de realizar ciertas tareas en menos de un tiempo dado (el tiempo empleado habitualmente por los usuarios expertos). Este atributo es muy importante para usuarios noveles.
+    \item \textbf{Eficiencia:} El número de transacciones por unidad de tiempo que el usuario puede realizar usando el sistema. Lo que se busca es la máxima velocidad de realización de tareas del usuario. Cuanto mayor es la usabilidad de un sistema, más rápido es el usuario al utilizarlo, y el trabajo se realiza con mayor rapidez. Nótese que eficiencia del software en cuanto su velocidad de proceso no implica necesariamente eficiencia del usuario en el sentido en el que aquí se ha descrito.
+    \item \textbf{Recuerdo en el tiempo:} Para usuarios intermitentes (que no utilizan el sistema regularmente) es vital ser capaces de usar el sistema sin tener que aprender cómo funciona partiendo de cero cada vez. Este atributo refleja el recuerdo acerca de cómo funciona el sistema que mantiene el usuario, cuando vuelve a utilizarlo tras un periodo de no utilización.
+    \item \textbf{Tasa de errores:} Este atributo contribuye de forma negativa a la usabilidad de un sistema. Se refiere al número de errores cometidos por el usuario mientras realiza una determinada tarea. Un buen nivel de usabilidad implica una tasa de errores baja. Los errores reducen la eficiencia y satisfacción del usuario, y pueden verse como un fracaso en la transmisión al usuario del modo de hacer las cosas con el sistema.
+    \item \textbf{Satisfacción:} Éste es el atributo más subjetivo. Muestra la impresión subjetiva que el usuario obtiene del sistema. (Ferré, s. f.)
+\end{itemize}
+\end{quote}
+Para finalizar, lo anterior se resume en que la usabilidad de un sistema requiere evaluar el comportamiento de los usuarios al utilizarlo. Al establecer tareas específicas, se permite medir la facilidad del aprendizaje, la eficiencia en tiempos de ejecución y la tasa de errores. A lo anterior se le suman cuestionarios estandarizados para agregar el componente subjetivo a la evaluación, logrando una evaluación completa para detectar errores de diseño de la interfaz. 
+
+\section{Reporte de la Prueba de Usabilidad}
+
+\subsection{Descripción del Proceso, Dispositivo, Sistema Evaluado y Tareas}
+La sesión experimental se realizó el día lunes 30 de noviembre de 2026 en el laboratorio del segundo piso del Departamento de Ingeniería Informática y Ciencias de la Computación (DIICC). Se utilizó un PC de escritorio del laboratorio con sistema operativo Windows para evaluar el Sistema de Acompañamiento Integral al Estudiante (SAIE), integrado por el portal informativo público (\url{https://saie.uda.cl/}) y la plataforma transaccional de atención estudiantil (\url{https://atencionsaie.uda.cl/students}).
+
+Antes de iniciar la prueba, el equipo distribuyó los roles operativos de la siguiente manera:
+\begin{itemize}
+    \item \textbf{Examinador (Gaspar Araya):} Recibió al participante, explicó en términos generales la dinámica de la evaluación, entregó las instrucciones de cada tarea sin revelar rutas ni controles, aplicó el cuestionario SUS al finalizar y condujo la entrevista breve de comentarios.
+    \item \textbf{Observador y Analizador (Francisco Parada):} Operó el cronómetro desde el término de la lectura de cada instrucción, observó los movimientos del cursor, clics, desplazamientos y vacilaciones del usuario, y registró en la planilla el resultado, tiempo acumulado y tipo de error de cada paso.
+    \item \textbf{Usuario de Prueba (Alejandro Díaz):} Ejecutó de manera autónoma las dos tareas propuestas sin conocer previamente su contenido ni recibir ayuda durante su desarrollo.
+\end{itemize}
+
+Se definió como métrica principal la \textbf{Tasa de Éxito en el Primer Intento por Paso (TEP)}, calculada como $\text{TEP} = (\text{PS} / \text{PT}) \times 100$, donde $\text{PS}$ corresponde a los pasos completados correctamente al primer intento sin errores que obliguen a corregir, retroceder o repetir acciones, y $\text{PT} = 20$ representa el total de pasos planificados. Los errores se clasificaron en cinco categorías operacionales: \textbf{E1} (Navegación / orientación), \textbf{E2} (Reconocimiento / interpretación), \textbf{E3} (Entrada de datos), \textbf{E4} (Confirmación / estado) y \textbf{E5} (Defecto del sistema). Como tiempo de referencia se establecieron $15$ minutos por tarea y una regla de corte de $3$ minutos ante bloqueo en un mismo paso.
+
+\subsubsection{Tarea S1: Exploración de Unidades de Apoyo y Revisión de Datos Personales}
+El objetivo de la Tarea S1 consistió en recorrer el sitio informativo del SAIE para localizar información de contacto, ubicación y canales de atención de sus unidades de apoyo, y posteriormente ingresar al portal estudiantil para verificar qué dato personal es editable sin realizar modificaciones. Sus diez pasos secuenciales se detallan en el Cuadro~\ref{tab:tarea_s1}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Secuencia de pasos y resultados esperados de la Tarea S1.}
+    \label{tab:tarea_s1}
+    \small
+    \begin{tabularx}{\textwidth}{c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Paso} & \textbf{Descripción del Paso} & \textbf{Resultado Esperado} \\
+        \midrule
+        1 & Abrir el navegador e ingresar a \url{https://saie.uda.cl/}. & Se carga la portada del SAIE con menú principal, tarjetas de acceso y bloque de noticias. \\
+        \addlinespace
+        2 & Desplegar el menú \textit{Unidades SAIE} y entrar a \textit{Centro Universitario Promotor en Salud}. & Se despliega la lista de unidades y se abre la página correspondiente con sus secciones de servicios y acceso. \\
+        \addlinespace
+        3 & Ubicar la sección \textit{¿Cómo se accede?} y registrar el canal y el horario de atención. & El usuario localiza la sección y registra canal y horario sin solicitar ayuda. \\
+        \addlinespace
+        4 & Volver a la portada, abrir la tarjeta \textit{Correos de contacto} y registrar el correo de Bienestar Estudiantil. & Se abre el directorio de contactos y se registra el correo de Bienestar Estudiantil. \\
+        \addlinespace
+        5 & Abrir la tarjeta \textit{Dónde nos ubicamos} y registrar el lugar de atención de Bienestar Estudiantil. & Se abre la página de ubicaciones y se registra la oficina, edificio o dirección indicada. \\
+        \addlinespace
+        6 & Abrir la tarjeta \textit{Tutor/a de Cohorte} y buscar el/la profesor/a jefe/a de su carrera para la cohorte 2026. & Se accede a la página de tutores, se ubica la facultad y se registra el docente de la carrera. \\
+        \addlinespace
+        7 & Ingresar a \textit{Formas de acceso} y determinar si Bienestar Estudiantil atiende en horario acordado o mediante Plataforma SAIE. & El usuario ubica la fila de Bienestar Estudiantil en la tabla y registra el canal indicado. \\
+        \addlinespace
+        8 & Volver a la portada, usar el botón de acceso a la plataforma e iniciar sesión con RUT y código seguro. & Se abre \url{https://atencionsaie.uda.cl/} y, tras autenticarse, se muestra el inicio con nombre y opción \textit{Cerrar sesión}. \\
+        \addlinespace
+        9 & Acceder a \textit{Mis Datos}, revisar la información y determinar cuál es el único campo modificable. & Identifica que \textit{Teléfono(*)} es el único campo editable sin modificar su valor. \\
+        \addlinespace
+        10 & Registrar el mensaje que muestra el sistema al abrir \textit{Mis Datos} y cerrar sesión. & Registra el mensaje \textit{``Su información ha sido actualizada.''} y vuelve a la pantalla de acceso al cerrar sesión. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsubsection{Tarea S2: Consulta de Seguro Estudiantil y Opciones de Accesibilidad}
+El objetivo de la Tarea S2 fue localizar el material instructivo sobre el seguro estudiantil en el sitio público, ingresar al portal para verificar el estado vacío del módulo de seguros sin crear solicitudes y explorar las funciones de accesibilidad e información institucional del sistema. Los diez pasos se presentan en el Cuadro~\ref{tab:tarea_s2}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Secuencia de pasos y resultados esperados de la Tarea S2.}
+    \label{tab:tarea_s2}
+    \small
+    \begin{tabularx}{\textwidth}{c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Paso} & \textbf{Descripción del Paso} & \textbf{Resultado Esperado} \\
+        \midrule
+        1 & Ingresar a \url{https://saie.uda.cl/}, abrir la noticia sobre gestión del seguro estudiantil y reproducir el video al menos 30 segundos. & Se abre la página del tutorial y se reproduce el video \textit{``Gestionar tu seguro estudiantil a través de la plataforma SAIE''}. \\
+        \addlinespace
+        2 & Volver a la portada, entrar a \textit{Unidades SAIE} $\rightarrow$ \textit{Bienestar Estudiantil} e identificar las tres modalidades de atención en plataforma. & El usuario nombra las tres modalidades: \textit{Mis atenciones}, \textit{Mis conferencias} y \textit{Mis reservas de horas}. \\
+        \addlinespace
+        3 & Volver a la portada, ingresar a la plataforma y autenticarse con RUT y código seguro. & Se muestra el inicio del portal estudiantil autenticado. \\
+        \addlinespace
+        4 & En el inicio del portal, identificar el nombre de usuario, las secciones disponibles y la opción \textit{Cerrar sesión}. & Reconoce la estructura del inicio, ubica su nombre, el cierre de sesión y nombra al menos una sección disponible. \\
+        \addlinespace
+        5 & Ingresar al módulo de \textit{Seguro} y verificar qué muestra el sistema cuando la cuenta no tiene solicitudes registradas. & El módulo abre sin registros y el usuario reporta el estado vacío visible en pantalla. \\
+        \addlinespace
+        6 & Ubicar la acción que permitiría crear una nueva solicitud y registrar su nombre, sin activarla. & Identifica el control de creación (\textit{Agregar} o \textit{+ Agregar}) sin abrir el formulario. \\
+        \addlinespace
+        7 & Regresar al inicio del portal sin crear nada y confirmar que el módulo de seguros sigue sin solicitudes. & Vuelve al inicio y, al reingresar al módulo, verifica que la cuenta continúa sin registros. \\
+        \addlinespace
+        8 & Abrir el menú de accesibilidad, activar alto contraste, observar el cambio y desactivarlo. & El menú se despliega, cambia el contraste de la interfaz y luego vuelve al estado original. \\
+        \addlinespace
+        9 & En el mismo menú, aumentar el tamaño del texto, observar el cambio y restaurarlo a su valor original. & El tamaño tipográfico aumenta de forma perceptible y posteriormente regresa al valor inicial. \\
+        \addlinespace
+        10 & Abrir la opción \textit{Acerca de}, registrar la versión que muestra y cerrar sesión. & El modal \textit{Acerca de} muestra \textit{``Plataforma SAIE''}, \textit{``Versión 1.0''}, \textit{``\copyright{} 2026''} y \textit{``Dirección de Desarrollo Institucional''}; luego cierra sesión. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Datos Personales del Usuario}
+Al inicio de la sesión se registraron los antecedentes del participante en el Cuadro~\ref{tab:datos_usuario}. El usuario no expresó comentarios previos antes de iniciar las pruebas.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Caracterización del participante de la prueba de usabilidad.}
+    \label{tab:datos_usuario}
+    \begin{tabularx}{0.85\textwidth}{>{\bfseries}l X}
+        \toprule
+        Campo & Registro del Participante \\
+        \midrule
+        Nombre completo & Alejandro Díaz \\
+        Edad & 23 años \\
+        Dispositivo utilizado habitualmente & Notebook con sistema operativo Windows 11 \\
+        Nivel de experiencia en SAIE & Básico \\
+        Comentarios previos a la prueba & Ningún comentario antes de iniciar las tareas \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Tiempos Registrados por Tarea y por Paso}
+El tiempo total empleado por el usuario para completar la **Tarea S1** fue de **$17$ minutos y $24$ segundos** ($17{,}40$ minutos), superando en $2$ minutos y $24$ segundos el tiempo de referencia estimado de $15$ minutos debido principalmente a la demora ocurrida en el paso 4. En contraste, la **Tarea S2** tuvo una duración total de **$10$ minutos y $15$ segundos** ($10{,}25$ minutos), finalizando dentro del margen esperado, aunque sin lograr completar el paso 10. El desglose cronometrado de ambos recorridos se muestra en el Cuadro~\ref{tab:tiempos_pasos}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Registro cronometrado de ejecución, éxito por intento y errores por paso.}
+    \label{tab:tiempos_pasos}
+    \small
+    \begin{tabularx}{\textwidth}{c c >{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{1.6cm} c >{\centering\arraybackslash}p{1.6cm} >{\centering\arraybackslash}p{1.8cm}}
+        \toprule
+        \textbf{Tarea} & \textbf{Paso} & \textbf{Resultado Esperado (Resumen)} & \textbf{Éxito 1er Intento} & \textbf{Tipo Error} & \textbf{Completó Paso} & \textbf{Tiempo Acumulado} \\
+        \midrule
+        S1 & 1 & Portada del SAIE cargada & Sí & -- & Sí & 00:21 \\
+        S1 & 2 & Página del CUPS abierta desde el menú & No & E1 & Sí & 00:44 \\
+        S1 & 3 & Canal y horario de acceso registrados & Sí & -- & Sí & 01:46 \\
+        S1 & 4 & Correo de Bienestar registrado & No & E2 & Sí & 10:10 \\
+        S1 & 5 & Ubicación de Bienestar registrada & Sí & -- & Sí & 10:55 \\
+        S1 & 6 & Profesor/a jefe de la carrera identificado & Sí & -- & Sí & 12:10 \\
+        S1 & 7 & Canal de atención de Bienestar identificado & Sí & -- & Sí & 13:00 \\
+        S1 & 8 & Sesión iniciada en el portal & No & E2 & Sí & 14:40 \\
+        S1 & 9 & Campo editable identificado sin modificar & No & E2 & Sí & 15:56 \\
+        S1 & 10 & Mensaje de pantalla registrado y sesión cerrada & Sí & -- & Sí & 17:24 \\
+        \midrule
+        S2 & 1 & Tutorial abierto y video reproduciéndose\textsuperscript{*} & Sí & -- & Sí & 01:44 \\
+        S2 & 2 & Tres modalidades de atención nombradas & Sí & -- & Sí & 04:55 \\
+        S2 & 3 & Sesión iniciada en el portal & Sí & -- & Sí & 06:07 \\
+        S2 & 4 & Inicio del portal reconocido & Sí & -- & Sí & 06:30 \\
+        S2 & 5 & Estado vacío del módulo identificado & Sí & -- & Sí & 07:00 \\
+        S2 & 6 & Acción de creación ubicada sin activar & Sí & -- & Sí & 07:45 \\
+        S2 & 7 & Módulo sin registros verificado & Sí & -- & Sí & 08:00 \\
+        S2 & 8 & Alto contraste aplicado y revertido & Sí & -- & Sí & 08:13 \\
+        S2 & 9 & Tamaño de texto modificado y restaurado & Sí & -- & Sí & 08:23 \\
+        S2 & 10 & Modal \textit{Acerca de} y cierre de sesión & No & E2 & No & 10:15 \\
+        \bottomrule
+    \end{tabularx}
+    \vspace{0.15cm}
+    \raggedright
+    \footnotesize \textsuperscript{*}Observación en S2-1: A los 04:12 minutos el usuario terminó de reproducir el video instructivo por completo antes de continuar con el paso siguiente.
+\end{table}
+
+
+\subsection{Problemas Identificados por los Evaluadores}
+Durante la observación directa de la sesión, los evaluadores registraron cinco eventos de error en la planilla de medición y documentaron las causas específicas de fricción en la interfaz:
+\begin{enumerate}
+    \item \textbf{Dificultad de navegación en el menú de unidades (S1-2, Error E1):} Al desplegar el menú \textit{Unidades SAIE} para acceder al Centro Universitario Promotor en Salud, el usuario cometió un error de orientación inicial antes de localizar la ruta correcta hacia la unidad solicitada.
+    \item \textbf{Baja visibilidad y falta de affordance en las tarjetas de la portada (S1-4, Error E2):} Para buscar el correo de Bienestar Estudiantil, el usuario se desplazó directamente hacia el pie de página (\textit{footer}) buscando un enlace de contacto, sin advertir la presencia ni el carácter interactivo de las tarjetas ubicadas debajo del carrusel principal. Al no hallar el dato, llegó incluso a iniciar sesión dentro del portal estudiantil para buscar allí los correos, consumiendo más de ocho minutos en este paso hasta lograr ubicarse en la tarjeta correcta de la portada.
+    \item \textbf{Etiquetado ambiguo en el flujo de autenticación con código seguro (S1-8, Error E2):} En la pantalla de acceso al portal (\url{atencionsaie.uda.cl}), el botón etiquetado como \textit{``Ingresar con Código de acceso''} indujo a confusión, ya que su redacción sugiere que el usuario debe contar previamente con un código para digitarlo, en lugar de comunicar claramente que dicho control gatilla el envío del código seguro al correo electrónico institucional.
+    \item \textbf{Fricción al identificar campos editables en la vista \textit{Mis Datos} (S1-9, Error E2):} Al revisar su información personal en el portal, el usuario presentó dificultades iniciales de reconocimiento para distinguir visualmente qué campos eran de solo lectura y cuál correspondía al único campo modificable (\textit{Teléfono(*)}).
+    \item \textbf{Control oculto sin etiqueta para acceder a \textit{Acerca de} (S2-10, Error E2):} Dentro del portal estudiantil no existe un botón, enlace ni indicador textual o visual explícito para abrir la ventana modal \textit{Acerca de}. La acción se encuentra oculta detrás de un clic sobre el logotipo institucional de la universidad, por lo que el usuario buscó la opción en los menús sin éxito y no logró completar el paso.
+\end{enumerate}
+
+\subsection{Comentarios del Usuario}
+Una vez concluidas ambas tareas, el examinador entrevistó brevemente al participante para recoger su apreciación sobre la experiencia vivida:
+\begin{itemize}
+    \item \textbf{Respecto a la Tarea S1:} El usuario señaló que la tarea le resultó compleja principalmente en el paso 4 (\textit{``Volver a la portada y abrir la tarjeta Correos de contacto; buscar y registrar el correo de Bienestar Estudiantil''}), explicando que se le dificultó reconocer y acceder al contenido de las tarjetas informativas dispuestas en la portada del sitio.
+    \item \textbf{Respecto a la Tarea S2:} Manifestó que en el paso 10 no logró encontrar por ningún medio la opción \textit{``Acerca de''} dentro de la plataforma, debido a la ausencia de una indicación visible que señalara dónde se ubicaba dicha información.
+\end{itemize}
+
+\subsection{Respuestas al Cuestionario SUS}
+Al cierre de la sesión, el participante completó las diez afirmaciones del Cuestionario de Usabilidad del Sistema (SUS) utilizando la escala Likert de $1$ (\textit{Totalmente en desacuerdo}) a $5$ (\textit{Totalmente de acuerdo}). Las respuestas marcadas se detallan en el Cuadro~\ref{tab:respuestas_sus}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Respuestas registradas en el Cuestionario de Usabilidad del Sistema (SUS).}
+    \label{tab:respuestas_sus}
+    \small
+    \begin{tabularx}{\textwidth}{c >{\raggedright\arraybackslash}X c >{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{N°} & \textbf{Afirmación del Cuestionario SUS} & \textbf{Puntaje} & \textbf{Significado de la Respuesta} \\
+        \midrule
+        1 & Me gustaría usar esta herramienta frecuentemente. & 2 & En desacuerdo \\
+        2 & Considero que esta herramienta es innecesariamente compleja. & 3 & Ni de acuerdo ni en desacuerdo \\
+        3 & Considero que la herramienta es fácil de usar. & 2 & En desacuerdo \\
+        4 & Considero necesario el apoyo de personal experto para poder utilizar esta herramienta. & 3 & Ni de acuerdo ni en desacuerdo \\
+        5 & Considero que las funciones de la herramienta están bien integradas. & 2 & En desacuerdo \\
+        6 & Considero que la herramienta presenta muchas contradicciones. & 4 & De acuerdo \\
+        7 & Imagino que la mayoría de las personas aprenderían a usar esta herramienta rápidamente. & 1 & Totalmente en desacuerdo \\
+        8 & Considero que el uso de esta herramienta es tedioso. & 4 & De acuerdo \\
+        9 & Me sentí muy confiado al usar la herramienta. & 1 & Totalmente en desacuerdo \\
+        10 & Necesité saber bastantes cosas antes de poder empezar a usar esta herramienta. & 3 & Ni de acuerdo ni en desacuerdo \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Análisis de la Prueba de Usabilidad}
+
+\subsection{Análisis de Métricas y Nivel de Usabilidad Calculado con SUS}
+Al consolidar los registros obtenidos en las veinte acciones evaluadas entre las tareas S1 y S2, se observa una diferencia marcada entre la capacidad de completar una tarea por ensayo y error frente a la fluidez real de uso sin fricciones:
+\begin{itemize}
+    \item \textbf{Pasos exitosos al primer intento (PS):} $15 / 20$ pasos.
+    \item \textbf{Tasa de Éxito en el Primer Intento por Paso (TEP):} $75{,}0\%$.
+    \item \textbf{Pasos completados finalmente (PF):} $19 / 20$ pasos, equivalente a una \textbf{Tasa de Éxito Final (TEF)} de $95{,}0\%$.
+    \item \textbf{Errores totales (NE) e Índice de Errores por paso (IE):} $5$ errores totales, con un promedio de $\text{IE} = 5 / 20 = 0{,}25$ errores por paso.
+\end{itemize}
+
+Aunque el usuario logró finalizar el $95{,}0\%$ de los pasos solicitados, el $25{,}0\%$ de las interacciones presentó algún obstáculo en el primer intento. Cuatro de los cinco errores correspondieron a la categoría **E2 (Reconocimiento / interpretación)** y uno a **E1 (Navegación / orientación)**, sin registrarse fallos de entrada de datos (E3) ni caídas técnicas del servidor (E5). Esto demuestra que las barreras del SAIE no radican en la estabilidad técnica del código, sino en deficiencias de diseño de interfaz, jerarquía visual y rotulación de controles. Además, una vez que el usuario aprendió la estructura interna del portal en la Tarea S1, su desempeño mejoró notablemente en la Tarea S2, completando nueve pasos consecutivos sin errores hasta enfrentarse al control oculto del paso 10.
+
+Para cuantificar la percepción subjetiva de usabilidad mediante el método estándar SUS, se aplicó la fórmula oficial sobre las diez respuestas del participante:
+\begin{itemize}
+    \item \textbf{Ítems impares (1, 3, 5, 7, 9):} Se calcula $(\text{Respuesta} - 1)$ para cada ítem:
+    \[
+        S_{\text{impares}} = (2 - 1) + (2 - 1) + (2 - 1) + (1 - 1) + (1 - 1) = 1 + 1 + 1 + 0 + 0 = 3
+    \]
+    \item \textbf{Ítems pares (2, 4, 6, 8, 10):} Se calcula $(5 - \text{Respuesta})$ para cada ítem:
+    \[
+        S_{\text{pares}} = (5 - 3) + (5 - 3) + (5 - 4) + (5 - 4) + (5 - 3) = 2 + 2 + 1 + 1 + 2 = 8
+    \]
+    \item \textbf{Puntaje SUS total:} Se multiplica la suma de ambos subtotales por $2{,}5$:
+    \[
+        \text{Puntaje SUS} = (3 + 8) \times 2{,}5 = 11 \times 2{,}5 = \mathbf{27{,}5} \text{ puntos (sobre } 100\text{)}
+    \]
+\end{itemize}
+
+Un puntaje SUS de **$27{,}5$ puntos** ubica al sistema en un nivel de usabilidad **deficiente / inaceptable**. Este valor es plenamente coherente con la evidencia empírica: el participante marcó la puntuación mínima ($1$) en confianza al usar la herramienta (ítem 9) y en facilidad de aprendizaje rápido para otros usuarios (ítem 7), al mismo tiempo que manifestó acuerdo ($4$) en que la plataforma presenta muchas contradicciones (ítem 6) y resulta tediosa de utilizar (ítem 8).
+
+\subsection{Listado Consolidado de Problemas Identificados}
+A partir del cruce entre las observaciones de los evaluadores, los tiempos por paso, los comentarios del usuario y los resultados del cuestionario SUS, se establece el listado de problemas identificados ordenados por impacto en la experiencia de uso en el Cuadro~\ref{tab:problemas_recomendaciones}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Listado de problemas de usabilidad identificados y recomendaciones de mejora propuestas.}
+    \label{tab:problemas_recomendaciones}
+    \small
+    \begin{tabularx}{\textwidth}{c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{ID} & \textbf{Problema Identificado} & \textbf{Evidencia en la Sesión} & \textbf{Recomendación de Mejora} \\
+        \midrule
+        P1 & \textbf{Baja descubribilidad y affordance de las tarjetas de acceso en portada.} & Paso S1-4 (Error E2): El usuario buscó correos en el pie de página y dentro del portal privado, demorando más de 8 minutos en hallar la tarjeta \textit{Correos de contacto}. & Incorporar enlaces directos en la barra de navegación superior y en el pie de página (\textit{Contacto}, \textit{Ubicaciones}, \textit{Tutores}), además de dotar a las tarjetas de indicadores visuales claros de clic (botones \textit{``Ver directorio''} o iconos de acción). \\
+        \addlinespace
+        P2 & \textbf{Opción \textit{Acerca de} oculta detrás del logotipo institucional sin etiqueta.} & Paso S2-10 (Error E2, paso no completado): El usuario no logró abrir el modal \textit{Acerca de} al no existir un botón ni texto visible. & Agregar un enlace o botón explícito etiquetado como \textit{``Acerca de''} en el pie de página o en el menú desplegable del perfil de usuario, manteniendo el clic en el logo solo como retorno al inicio del portal. \\
+        \addlinespace
+        P3 & \textbf{Etiquetado confuso en el inicio de sesión con código seguro.} & Paso S1-8 (Error E2): El botón \textit{``Ingresar con Código de acceso''} hace suponer que el código ya fue enviado previamente en lugar de iniciar su envío. & Dividir o clarificar el flujo en dos pasos explícitos con etiquetas autoexplicativas: primero un botón \textit{``Solicitar código al correo institucional''} y luego el campo de verificación con mensaje de confirmación de envío. \\
+        \addlinespace
+        P4 & \textbf{Escasa diferenciación visual entre campos bloqueados y editables en \textit{Mis Datos}, sumada a un mensaje de estado engañoso.} & Pasos S1-9 (Error E2) y S1-10: Dificultad para identificar que solo \textit{Teléfono(*)} es editable; además, el sistema muestra \textit{``Su información ha sido actualizada.''} al abrir la vista sin guardar cambios. & Aplicar estilos visuales diferenciados (fondo gris y atributo de solo lectura evidente para RUT, nombre, correo y carrera; borde activo e icono de edición para \textit{Teléfono}) y mostrar el mensaje de confirmación únicamente tras pulsar \textit{Guardar}. \\
+        \addlinespace
+        P5 & \textbf{Desorientación inicial en el menú desplegable de \textit{Unidades SAIE}.} & Paso S1-2 (Error E1): El usuario cometió un error de navegación al intentar abrir el Centro Universitario Promotor en Salud. & Reorganizar el menú desplegable con descripciones breves o siglas claras junto al nombre completo de cada unidad, facilitando el escaneo rápido de opciones. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Conclusiones}
+
+\subsection{Síntesis del Trabajo Realizado}
+Se planificó, ejecutó y analizó una prueba de usabilidad completa sobre el Sistema de Acompañamiento Integral al Estudiante (SAIE) de la Universidad de Atacama, integrando pruebas basadas en veinte pasos secuenciales, medición de tiempos, registro de errores operacionales y evaluación subjetiva mediante el cuestionario SUS. Los resultados demostraron que, si bien el sistema permite completar la mayoría de las gestiones ($95{,}0\%$ de éxito final), presenta fricciones importantes en el primer contacto ($75{,}0\%$ de éxito al primer intento) y una percepción de usabilidad muy baja ($27{,}5 / 100$ puntos en SUS). Los principales cuellos de botella se concentraron en la falta de visibilidad de las tarjetas informativas de la portada, la ambigüedad del botón de solicitud de código seguro, la escasa diferenciación de campos editables y la ocultación de la sección \textit{Acerca de} detrás del logotipo institucional.
+
+\subsection{Limitaciones del Trabajo Realizado}
+Durante el desarrollo de la evaluación se identificaron las siguientes limitaciones metodológicas y operativas:
+\begin{itemize}
+    \item \textbf{Tamaño de la muestra:} La prueba se ejecutó con un único participante en rol de usuario (Alejandro Díaz, con nivel de experiencia básico), por lo que los tiempos y dificultades observados reflejan el comportamiento de ese perfil específico y no permiten generalizar estadísticamente a usuarios con experiencia intermedia o avanzada.
+    \item \textbf{Ausencia de verbalización continua estructurada:} Aunque se recogieron comentarios al cierre de las tareas, no se aplicó el protocolo de \textit{Pensar en Voz Alta} de forma sistemática durante cada paso, lo que obligó a inferir algunos motivos de vacilación a partir de la observación de movimientos y clics.
+    \item \textbf{Condiciones controladas de laboratorio:} La evaluación se llevó a cabo en un PC de escritorio del laboratorio del DIICC, quedando fuera del alcance el comportamiento responsivo del portal en dispositivos móviles como smartphones, medio frecuentemente utilizado por el estudiantado.
+\end{itemize}
+
+\subsection{Comentarios acerca de la Experiencia Realizada}
+La realización práctica de la prueba en el laboratorio del segundo piso del DIICC permitió constatar la utilidad de combinar métricas objetivas con observación directa en tiempo real. Desde el rol de examinador y analizador, resultó especialmente revelador observar cómo decisiones de diseño aparentemente menores —como ocultar una opción bajo un logotipo sin texto o redactar de forma ambigua un botón de autenticación— pueden detener por completo el avance de un usuario o consumir más de ocho minutos en una búsqueda simple. Asimismo, el contraste entre haber completado $19$ de $20$ pasos y obtener apenas $27{,}5$ puntos en el cuestionario SUS evidenció que la eficacia técnica de un sistema no basta para garantizar una buena experiencia de usuario si la interfaz carece de claridad, consistencia y retroalimentación adecuada.
+
+\section{Referencias}
+
+\noindent\hangindent=1.27cm\hangafter=1
+Ferré, X. (s. f.). \textit{Principios básicos de usabilidad para ingenieros software}. ResearchGate. \url{https://www.researchgate.net/profile/Xavier-Ferre/publication/221595210_Principios_Basicos_de_Usabilidad_para_Ingenieros_Software/links/0deec53988e26512b6000000/Principios-Basicos-de-Usabilidad-para-Ingenieros-Software.pdf}
+
+\end{document}
