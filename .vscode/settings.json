@@ -1,0 +1,34 @@
+{
+  "latex-workshop.latex.tools": [
+    {
+      "name": "tectonic",
+      "command": "tectonic",
+      "args": [
+        "--synctex",
+        "--keep-logs",
+        "--keep-intermediates",
+        "%DOC%.tex"
+      ]
+    }
+  ],
+  "latex-workshop.latex.recipes": [
+    {
+      "name": "Tectonic",
+      "tools": [
+        "tectonic"
+      ]
+    }
+  ],
+  "latex-workshop.view.pdf.viewer": "tab",
+  "files.exclude": {
+    "**/.git": true,
+    "**/.svn": true,
+    "**/.hg": true,
+    "**/.DS_Store": true,
+    "**/Thumbs.db": true,
+    "**/c:\\Users\\Gaspar1\\Topico\\main.aux": true,
+    "**/c:\\Users\\Gaspar1\\Topico\\main.log": true,
+    "**/c:\\Users\\Gaspar1\\Topico\\main.gz": true,
+    "**/c:\\Users\\Gaspar1\\Topico\\main.out": true
+  }
+}
